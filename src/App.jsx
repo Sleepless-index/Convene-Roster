@@ -1,7 +1,7 @@
 import {useState,useEffect,useMemo,useRef,forwardRef,useLayoutEffect} from 'react'
 import {Plus,X,Search,Check,Trash2,Download,Copy,FileUp,ImageDown,Loader2,Users,LayoutGrid,ListFilter} from 'lucide-react'
 import {toCanvas} from 'html-to-image'
-import {BASE,ELEMENTS,ElIcon,useLS,useDialog,useScrollLock,Badge,Weapon,Rarity,Seq,Stars,Portrait,parseImport,normalize} from './lib.jsx'
+import {BASE,ELEMENTS,ElIcon,useLS,useDialog,useScrollLock,Badge,Weapon,Rarity,Seq,Stars,Portrait,parseImport,normalize,unwrap} from './lib.jsx'
 
 const Empty=({onClick,label='Add character'})=><li><button onClick={onClick} aria-label={label} className="block w-full text-left rounded-md border border-dashed border-linemid text-lo hover:text-mid hover:bg-s1 overflow-hidden"><div className="aspect-[4/5] grid place-items-center"><Plus size={20} aria-hidden="true"/></div><div aria-hidden="true" className="px-2 py-2 text-center text-[13px] font-medium invisible">&nbsp;</div></button></li>
 
@@ -181,7 +181,7 @@ function Export({items,view,teams,onClose,say}){
 export default function App(){
  const[chars,setChars]=useState(null),[roster,setRoster]=useLS('wr:roster',[]),[f,setF]=useLS('wr:filters',{q:'',rar:[],el:[]}),[view,setView]=useLS('wr:view','owned'),[teams,setTeams]=useLS('wr:teams',[[null,null,null],[null,null,null],[null,null,null]]),[slot,setSlot]=useState(null),[rf,setRf]=useLS('wr:rf',{rar:[],el:[],wp:[]})
  const[panel,setPanel]=useState(null),[edit,setEdit]=useState(null),[menu,setMenu]=useState(null),[msg,setMsg]=useState('')
- useEffect(()=>{Promise.all([fetch(BASE+'characters.json').then(r=>r.json()),new Promise(r=>setTimeout(r,600))]).then(([d])=>setChars(d.map(normalize))).catch(()=>setChars([]))},[])
+ useEffect(()=>{Promise.all([fetch(BASE+'characters.json',{cache:'no-cache'}).then(r=>r.json()),new Promise(r=>setTimeout(r,600))]).then(([d])=>setChars(unwrap(d).map(normalize).filter(c=>c.id&&c.name))).catch(()=>setChars([]))},[])
  useEffect(()=>{if(!menu)return;const c=()=>setMenu(null),k=e=>e.key==='Escape'&&c();addEventListener('click',c);addEventListener('keydown',k);return()=>{removeEventListener('click',c);removeEventListener('keydown',k)}},[menu])
  useEffect(()=>{const ids=new Set(roster.map(r=>r.id));setTeams(ts=>{let ch=false;const n=ts.map(t=>t.map(id=>id!=null&&!ids.has(id)?(ch=true,null):id));return ch?n:ts})},[roster])
  const byId=useMemo(()=>Object.fromEntries((chars||[]).map(c=>[c.id,c])),[chars])

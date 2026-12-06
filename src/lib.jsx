@@ -3,7 +3,11 @@ export const BASE=import.meta.env.BASE_URL
 export const ELEMENTS=['Glacio','Fusion','Electro','Aero','Spectro','Havoc']
 // Raw JSON uses the clean {Id, Name, QualityId, Element, WeaponType} format; image paths follow the file naming convention.
 const slug=n=>n.replace(/[: ]+/g,'_')
-export const normalize=r=>({id:r.Id,name:r.Name,rarity:r.QualityId,element:r.Element,weapon:r.WeaponType,head:`assets/head/head_${slug(r.Name)}.webp`,role:`assets/pile/T_${slug(r.Name)}.webp`})
+// Accepts a bare array or a wrapper ({characters|data|Data|list:[...]}), and any key casing (Id/id, Name/name, QualityId/rarity...).
+export const unwrap=d=>Array.isArray(d)?d:(d&&Object.values(d).find(Array.isArray))||[]
+const pick=(r,...k)=>{for(const x of k){const v=r[x]??r[x.toLowerCase()];if(v!=null)return v}}
+export const normalize=r=>{const name=String(pick(r,'Name','CharacterName')??'').trim()
+ return {id:Number(pick(r,'Id','ResourceId')),name,rarity:Number(pick(r,'QualityId','Rarity','Quality')),element:pick(r,'Element','Attribute'),weapon:pick(r,'WeaponType','Weapon'),head:`assets/head/head_${slug(name)}.webp`,role:`assets/pile/T_${slug(name)}.webp`}}
 export const ElIcon=({e,cls='w-4 h-4'})=><img src={BASE+`assets/elements/${e}.webp`} alt="" aria-hidden="true" draggable={false} className={`${cls} rounded-full`}/>
 export const useLS=(k,d)=>{const[v,s]=useState(()=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}});useEffect(()=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},[v]);return[v,s]}
 export function useDialog(ref,onClose){
